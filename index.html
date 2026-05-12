@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>КП — AI-система анализа нормативной документации</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      line-height: 1.7;
+    }
+    .container { max-width: 800px; margin: 0 auto; padding: 40px 24px; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 60px 0 40px;
+      border-bottom: 1px solid #1a1a2e;
+    }
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 16px;
+      line-height: 1.3;
+    }
+    .hero .subtitle {
+      font-size: 16px;
+      color: #8888aa;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #1a2e1a, #1a3e2a);
+      border: 1px solid #2a5e3a;
+      color: #80d0a0;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    /* Sections */
+    section { padding: 40px 0; border-bottom: 1px solid #1a1a2e; }
+    section:last-child { border-bottom: none; }
+    h2 {
+      font-size: 20px;
+      color: #fff;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h2 .icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Pipeline */
+    .pipeline { display: grid; gap: 16px; }
+    .pipe-step {
+      background: #12121e;
+      border: 1px solid #1e1e32;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: border-color 0.2s;
+    }
+    .pipe-step:hover { border-color: #2a5e3a; }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a3e2a, #2a5e3a);
+      color: #80d0a0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .step-content { flex: 1; }
+    .step-content .name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .step-content p { font-size: 14px; color: #9999aa; }
+
+    /* Roadmap */
+    .roadmap { position: relative; }
+    .week {
+      position: relative;
+      padding-left: 36px;
+      padding-bottom: 28px;
+    }
+    .week::before {
+      content: '';
+      position: absolute;
+      left: 12px;
+      top: 6px;
+      bottom: 0;
+      width: 2px;
+      background: #1e1e32;
+    }
+    .week:last-child::before { display: none; }
+    .week::after {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1a3e2a;
+      border: 2px solid #4a9e6a;
+    }
+    .week .label {
+      font-size: 13px;
+      color: #4a9e6a;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .week .title {
+      font-size: 15px;
+      color: #fff;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .week .deliverable {
+      font-size: 13px;
+      color: #80d0a0;
+      font-style: italic;
+      margin-top: 8px;
+    }
+    .week ul {
+      list-style: none;
+      padding: 0;
+    }
+    .week li {
+      font-size: 14px;
+      color: #9999aa;
+      padding: 2px 0;
+      padding-left: 16px;
+      position: relative;
+    }
+    .week li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: #555;
+    }
+
+    /* Stack */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stack-item {
+      background: #12121e;
+      border: 1px solid #1e1e32;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .stack-item .label {
+      font-size: 12px;
+      color: #4a9e6a;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stack-item .value {
+      font-size: 14px;
+      color: #e0e0e0;
+      margin-top: 4px;
+    }
+
+    /* Price */
+    .price-block {
+      background: linear-gradient(135deg, #1a2e1a, #12121e);
+      border: 1px solid #2a4e2a;
+      border-radius: 16px;
+      padding: 32px;
+      text-align: center;
+    }
+    .price {
+      font-size: 40px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .price-note {
+      font-size: 14px;
+      color: #8888aa;
+      margin-bottom: 20px;
+    }
+    .price-includes {
+      text-align: left;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+    .price-includes li {
+      font-size: 14px;
+      color: #b0b0c0;
+      padding: 4px 0;
+      list-style: none;
+      padding-left: 20px;
+      position: relative;
+    }
+    .price-includes li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: #4a9e6a;
+      font-weight: bold;
+    }
+
+    /* Guarantees */
+    .guarantees {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .guarantee {
+      background: #12121e;
+      border: 1px solid #1e1e32;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .guarantee .g-title {
+      font-size: 14px;
+      color: #fff;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .guarantee .g-desc {
+      font-size: 13px;
+      color: #8888aa;
+    }
+
+    /* Questions */
+    .questions { counter-reset: q; }
+    .q-item {
+      background: #12121e;
+      border: 1px solid #1e1e32;
+      border-radius: 10px;
+      padding: 16px 16px 16px 48px;
+      margin-bottom: 10px;
+      position: relative;
+      font-size: 14px;
+      color: #c0c0d0;
+    }
+    .q-item::before {
+      counter-increment: q;
+      content: counter(q);
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1a3e2a;
+      color: #80d0a0;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* CTA */
+    .cta {
+      text-align: center;
+      padding: 48px 0;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #3d8e5a, #4a9e6a);
+      color: #fff;
+      text-decoration: none;
+      padding: 14px 40px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .cta-btn:hover { opacity: 0.9; }
+    .cta-note {
+      font-size: 13px;
+      color: #666;
+      margin-top: 12px;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 24px 0;
+      font-size: 13px;
+      color: #444;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 22px; }
+      .stack-grid, .guarantees { grid-template-columns: 1fr; }
+      .price { font-size: 32px; }
+      .container { padding: 24px 16px; }
+      .pipe-step { flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="badge">Коммерческое предложение</div>
+      <h1>AI-система анализа<br>нормативной документации</h1>
+      <p class="subtitle">Автоматическое формирование матрицы требований, проверка техдокументации на соответствие нормативам РФ, объяснимый результат</p>
+    </div>
+
+    <!-- Pipeline -->
+    <section>
+      <h2>Как работает система</h2>
+      <div class="pipeline">
+        <div class="pipe-step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="name">Загрузка нормативных документов</div>
+            <p>Пользователь указывает перечень применимых нормативных документов РФ (ГОСТы, СНиПы, ФЗ, приказы). Система парсит PDF/DOCX и извлекает структуру.</p>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="name">Формирование матрицы требований</div>
+            <p>LLM + rule-based extraction: из каждого документа извлекаются конкретные требования, обязательные параметры, допустимые значения. Результат — структурированная матрица.</p>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="name">Анализ техдокументации</div>
+            <p>Загруженная техническая и эксплуатационная документация анализируется по сформированной матрице. Каждое требование проверяется на наличие подтверждения в документах.</p>
+          </div>
+        </div>
+        <div class="pipe-step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="name">Итоговая таблица</div>
+            <p>Результат — таблица с вердиктом по каждому требованию: соответствует / не соответствует / не определено. С цитатами из документов и обоснованием.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section>
+      <h2>Roadmap — 4 недели</h2>
+      <div class="roadmap">
+        <div class="week">
+          <div class="label">Неделя 1</div>
+          <div class="title">Парсинг и извлечение требований</div>
+          <ul>
+            <li>Парсинг PDF/DOCX нормативных документов (структура, разделы, пункты)</li>
+            <li>Extraction pipeline: LLM извлекает требования в структурированный формат</li>
+            <li>Rule-based постобработка: нормализация, дедупликация, категоризация</li>
+            <li>Формирование матрицы требований (JSON/таблица)</li>
+            <li>Согласование формата входных документов с заказчиком</li>
+          </ul>
+          <div class="deliverable">Результат: загружаем ГОСТ → получаем матрицу требований</div>
+        </div>
+        <div class="week">
+          <div class="label">Неделя 2</div>
+          <div class="title">Анализ техдокументации</div>
+          <ul>
+            <li>Парсинг технической и эксплуатационной документации</li>
+            <li>Semantic search: поиск релевантных фрагментов под каждое требование</li>
+            <li>LLM-валидация: соответствует / не соответствует / недостаточно данных</li>
+            <li>Извлечение цитат-обоснований из документов</li>
+            <li>Гибридный пайплайн: rule-based (числовые параметры) + LLM (смысловой анализ)</li>
+          </ul>
+          <div class="deliverable">Результат: матрица + техдокумент → таблица соответствий с цитатами</div>
+        </div>
+        <div class="week">
+          <div class="label">Неделя 3</div>
+          <div class="title">Интерфейс и отчёты</div>
+          <ul>
+            <li>Веб-интерфейс: загрузка документов, выбор нормативов, запуск анализа</li>
+            <li>Визуализация результатов: таблица с фильтрами и сортировкой</li>
+            <li>Экспорт в Excel / PDF с форматированием</li>
+            <li>Детальный drill-down: клик по требованию → цитата из документа</li>
+          </ul>
+          <div class="deliverable">Результат: рабочий интерфейс, загрузка → анализ → скачивание отчёта</div>
+        </div>
+        <div class="week">
+          <div class="label">Неделя 4</div>
+          <div class="title">Тестирование и деплой</div>
+          <ul>
+            <li>Тестирование на реальных нормативных документах заказчика</li>
+            <li>Калибровка точности: ручная проверка выборки, донастройка промптов</li>
+            <li>Деплой во внутренний контур (Docker, без внешних зависимостей)</li>
+            <li>Документация: инструкция по добавлению новых нормативов</li>
+            <li>Обучение сотрудников работе с системой</li>
+          </ul>
+          <div class="deliverable">Результат: система работает на инфраструктуре заказчика</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stack -->
+    <section>
+      <h2>Технологический стек</h2>
+      <div class="stack-grid">
+        <div class="stack-item">
+          <div class="label">Document AI</div>
+          <div class="value">Unstructured / PyMuPDF / python-docx</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">LLM</div>
+          <div class="value">Локальная (Llama 3, Qwen) или API (Claude, GPT)</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">Семантический поиск</div>
+          <div class="value">Qdrant / ChromaDB + sentence-transformers</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">Пайплайн</div>
+          <div class="value">Python, LangChain, rule-based валидация</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">Бэкенд</div>
+          <div class="value">FastAPI, Celery (тяжёлые задачи)</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">Фронтенд</div>
+          <div class="value">React / Next.js</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">Хранение</div>
+          <div class="value">PostgreSQL + pgvector</div>
+        </div>
+        <div class="stack-item">
+          <div class="label">Деплой</div>
+          <div class="value">Docker, on-premise, без внешних сервисов</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Price -->
+    <section>
+      <h2>Стоимость</h2>
+      <div class="price-block">
+        <div class="price">от 100 000 ₽</div>
+        <div class="price-note">срок — 4 недели до MVP</div>
+        <ul class="price-includes">
+          <li>Парсинг нормативных документов (PDF, DOCX)</li>
+          <li>Автоматическое извлечение матрицы требований</li>
+          <li>Анализ техдокументации на соответствие</li>
+          <li>Итоговая таблица с обоснованиями и цитатами</li>
+          <li>Веб-интерфейс с экспортом в Excel/PDF</li>
+          <li>Деплой во внутренний контур (Docker)</li>
+          <li>Документация и обучение</li>
+          <li>2 недели поддержки после сдачи</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Guarantees -->
+    <section>
+      <h2>Гарантии</h2>
+      <div class="guarantees">
+        <div class="guarantee">
+          <div class="g-title">Конфиденциальность</div>
+          <div class="g-desc">Все данные остаются в вашем контуре. Локальная LLM — никакой передачи документов наружу. Docker-контейнер без внешних вызовов.</div>
+        </div>
+        <div class="guarantee">
+          <div class="g-title">Поэтапная оплата</div>
+          <div class="g-desc">50% предоплата, 50% после приёмки. Еженедельные демо — вы видите прогресс.</div>
+        </div>
+        <div class="guarantee">
+          <div class="g-title">Объяснимость</div>
+          <div class="g-desc">Каждый вердикт подкреплён цитатой из документа. Не «чёрный ящик», а прозрачный процесс.</div>
+        </div>
+        <div class="guarantee">
+          <div class="g-title">Исходный код</div>
+          <div class="g-desc">Весь код передаётся вам. Можете дорабатывать силами своей команды. Никакого vendor lock-in.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions -->
+    <section>
+      <h2>Вопросы для старта</h2>
+      <div class="questions">
+        <div class="q-item">Какие типы нормативных документов используете? (ГОСТы, СНиПы, ФЗ, отраслевые стандарты, внутренние регламенты)</div>
+        <div class="q-item">В каком формате документы — PDF, DOCX, сканы? Есть ли OCR-слой или только изображения?</div>
+        <div class="q-item">Примерный объём нормативной базы: сколько документов, средний размер?</div>
+        <div class="q-item">Какая техническая документация будет анализироваться? (проектная, эксплуатационная, конструкторская)</div>
+        <div class="q-item">Нужна ли интеграция с существующими системами (СЭД, 1С, внутренние порталы)?</div>
+        <div class="q-item">Требования к инфраструктуре: есть ли свой сервер для деплоя? Какая ОС, GPU?</div>
+        <div class="q-item">Кто будет конечными пользователями системы? Сколько человек одновременно?</div>
+        <div class="q-item">Есть ли пример «эталонной» проверки — документ + матрица + результат — для калибровки системы?</div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="cta">
+      <a href="https://t.me/codemakerpro" class="cta-btn">Обсудить проект</a>
+      <div class="cta-note">Ответ в течение 2 часов</div>
+    </div>
+
+    <div class="footer">
+      © 2026 · Коммерческое предложение подготовлено индивидуально
+    </div>
+
+  </div>
+</body>
+</html>
